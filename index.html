@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Axler-AI · An interactive algebra and trigonometry tutor</title>
+  <meta name="description" content="An AI-supported, self-paced tutor that walks a student through Sheldon Axler's Algebra and Trigonometry — 48 lessons, 11 chapters, with a deterministic math verifier and a Socratic AI tutor." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1a1410;
+      --ink-soft: #3a302a;
+      --ink-dim: #6b5d54;
+      --paper: #f8f3ea;
+      --paper-warm: #f1ead8;
+      --rule: #d9cfbb;
+      --accent: #b04a1f;
+      --accent-soft: #e7d3c2;
+      --pill: #ece4d2;
+      --shadow: 0 1px 0 rgba(0,0,0,0.04), 0 6px 24px rgba(46, 30, 16, 0.06);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.55;
+      font-size: 19px;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    .container { max-width: 880px; margin: 0 auto; padding: 0 28px; }
+    .ui { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+
+    /* HERO */
+    header.hero {
+      padding: 72px 0 56px;
+      border-bottom: 1px solid var(--rule);
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: 54px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin: 0 0 10px;
+      color: var(--ink);
+    }
+    .hero .tagline {
+      font-size: 22px;
+      color: var(--ink-soft);
+      margin: 0 0 28px;
+      font-style: italic;
+    }
+    .hero .stats {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 0 0 32px;
+    }
+    .stat-pill {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--pill);
+      color: var(--ink-soft);
+      padding: 6px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+    .cta {
+      display: inline-block;
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      background: var(--accent);
+      color: white;
+      padding: 14px 30px;
+      border-radius: 8px;
+      text-decoration: none;
+      letter-spacing: 0.01em;
+      transition: transform 80ms ease, box-shadow 120ms ease;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.12), 0 8px 22px rgba(176, 74, 31, 0.22);
+    }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 3px 0 rgba(0,0,0,0.12), 0 12px 28px rgba(176, 74, 31, 0.28); }
+    .cta-row { margin-top: 8px; }
+    .cta-secondary {
+      display: inline-block;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-dim);
+      margin-left: 18px;
+      text-decoration: none;
+      border-bottom: 1px dotted var(--ink-dim);
+    }
+    .cta-secondary:hover { color: var(--ink); border-bottom-color: var(--ink); }
+
+    /* SECTIONS */
+    section { padding: 56px 0; border-bottom: 1px solid var(--rule); }
+    section:last-of-type { border-bottom: none; }
+    section h2 {
+      font-size: 32px;
+      font-weight: 700;
+      margin: 0 0 12px;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+    section .kicker {
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 8px;
+    }
+    section p { font-size: 19px; margin: 0 0 16px; color: var(--ink-soft); }
+    section p.lead { font-size: 22px; color: var(--ink); }
+
+    /* SCREENSHOT */
+    .shot {
+      margin: 28px 0 0;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--rule);
+    }
+    .shot img { display: block; width: 100%; height: auto; }
+    .shot-caption {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      color: var(--ink-dim);
+      text-align: center;
+      margin-top: 10px;
+      font-style: italic;
+    }
+
+    /* PHASE STRIP */
+    .phases {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin: 28px 0 0;
+    }
+    .phase {
+      background: white;
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      padding: 16px 14px;
+      text-align: left;
+      box-shadow: var(--shadow);
+    }
+    .phase .num {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .phase .name {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 4px 0 6px;
+      color: var(--ink);
+    }
+    .phase .desc {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      color: var(--ink-dim);
+      line-height: 1.45;
+    }
+    @media (max-width: 720px) {
+      .phases { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* DIAGRAM */
+    .diagram {
+      background: white;
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      padding: 28px 18px;
+      margin: 24px 0 0;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+    .diagram .mermaid { font-family: 'Inter', sans-serif !important; }
+
+    /* TWO-COL */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin: 24px 0 0;
+    }
+    @media (max-width: 720px) { .two-col { grid-template-columns: 1fr; } }
+    .feature h3 {
+      font-family: 'Inter', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: var(--ink);
+    }
+    .feature p {
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--ink-dim);
+      margin: 0;
+    }
+
+    /* CALLOUT */
+    .callout {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 8px 8px 0;
+      margin: 24px 0 0;
+    }
+    .callout p { margin: 0; color: var(--ink); font-size: 18px; }
+
+    /* FOOTER */
+    footer {
+      padding: 40px 0 60px;
+      text-align: center;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      color: var(--ink-dim);
+    }
+    footer a { color: var(--ink-soft); text-decoration: underline; }
+
+    /* HOW-TO box */
+    .howto {
+      background: white;
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      padding: 22px 24px;
+      margin: 24px 0 0;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      color: var(--ink-soft);
+    }
+    .howto ol { margin: 0; padding-left: 22px; }
+    .howto li { margin-bottom: 8px; line-height: 1.55; }
+    .howto li:last-child { margin-bottom: 0; }
+    .howto strong { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <header class="hero">
+      <h1>Axler-AI</h1>
+      <p class="tagline">An AI-supported, self-paced tutor for <em>Algebra and Trigonometry</em></p>
+      <div class="stats">
+        <span class="stat-pill">48 lessons</span>
+        <span class="stat-pill">11 chapters</span>
+        <span class="stat-pill">~125 interactive figures</span>
+        <span class="stat-pill">441 challenge problems</span>
+        <span class="stat-pill">Sheldon Axler's textbook</span>
+      </div>
+      <div class="cta-row">
+        <a class="cta" href="/tutor/">Try the live tutor &rarr;</a>
+        <a class="cta-secondary" href="#how-to-try">How to try it</a>
+      </div>
+    </header>
+
+    <section>
+      <p class="kicker">What it is</p>
+      <h2>A tutor a student can actually <em>explore</em> with.</h2>
+      <p class="lead">
+        Axler-AI walks a student through Sheldon Axler's textbook one lesson at a time. Each lesson runs them
+        through five phases — read, watch, play, practice, and extend — with a deterministic math checker
+        validating their algebra and a warm Socratic AI tutor on hand to ask the right next question.
+      </p>
+      <p>
+        The aim is the opposite of a worksheet: instead of waiting to be taught, a student opens the app
+        and works at their own pace. When they get stuck, they ask. When they get something right, the
+        tutor stretches them with a deeper follow-up. When they want to chase a tangent — "what happens
+        if the angle is negative?" — they can.
+      </p>
+      <div class="shot">
+        <img src="/screenshots/01-lesson-map.png" alt="Lesson map showing 48 lessons grouped by chapter" />
+      </div>
+      <p class="shot-caption">The lesson map &mdash; 48 lessons across 11 chapters, each with its own icon and brief subtitle.</p>
+    </section>
+
+    <section>
+      <p class="kicker">How a lesson works</p>
+      <h2>Five phases per lesson.</h2>
+      <p>
+        Every lesson follows the same rhythm. The student is never far from doing the math themselves.
+      </p>
+      <div class="phases">
+        <div class="phase">
+          <div class="num">1 &middot; Read</div>
+          <div class="name">Read</div>
+          <div class="desc">A short explanation of the new idea, with worked examples and figures the student can drag and tweak.</div>
+        </div>
+        <div class="phase">
+          <div class="num">2 &middot; Watch</div>
+          <div class="name">Watch</div>
+          <div class="desc">An interactive demonstration where the student sees the rule in action before they have to apply it.</div>
+        </div>
+        <div class="phase">
+          <div class="num">3 &middot; Play</div>
+          <div class="name">Play</div>
+          <div class="desc">The student invents their own examples of the rule. The tutor checks each one and nudges for variety.</div>
+        </div>
+        <div class="phase">
+          <div class="num">4 &middot; Practice</div>
+          <div class="name">Practice</div>
+          <div class="desc">Targeted exercises &mdash; computation, debugging, discrimination &mdash; with the tutor responding Socratically.</div>
+        </div>
+        <div class="phase">
+          <div class="num">5 &middot; Extend</div>
+          <div class="name">Extend</div>
+          <div class="desc">Nine challenge problems per lesson, grouped into computational, conceptual, and investigation tiers.</div>
+        </div>
+      </div>
+      <div class="callout">
+        <p>
+          <strong>Why this matters.</strong> A traditional class moves at the pace of the median student.
+          A motivated student can finish a lesson in 20 minutes; a struggling student can stay on Read
+          and Watch as long as they need. Same content, same rigor, very different pace &mdash; for both.
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <p class="kicker">Under the hood</p>
+      <h2>Two engines, working together.</h2>
+      <p>
+        The hard problem in an AI tutor is that language models are <em>not</em> reliable at arithmetic or
+        algebra. They will affirm an answer that's almost right and confidently explain a calculation that
+        isn't quite correct. So Axler-AI splits the work in two:
+      </p>
+      <div class="two-col">
+        <div class="feature">
+          <h3>1. A deterministic math verifier</h3>
+          <p>
+            The student's algebra is checked by a symbolic math engine (SymPy, running directly in the
+            browser). It returns a yes-or-no on whether the equation is true &mdash; never a guess.
+          </p>
+        </div>
+        <div class="feature">
+          <h3>2. A Socratic AI tutor</h3>
+          <p>
+            The tutor (powered by Claude) handles all of the language: echoing back what it sees,
+            asking the right Socratic question, deciding when to give a hint. It is told the verifier's
+            verdict, so it never affirms math the verifier rejected.
+          </p>
+        </div>
+      </div>
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart LR
+  classDef student fill:#fef3c7,stroke:#b45309,color:#78350f,font-weight:600;
+  classDef verify  fill:#dcfce7,stroke:#15803d,color:#14532d,font-weight:600;
+  classDef ai      fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a,font-weight:600;
+  classDef out     fill:#fff,stroke:#9a8c7e,color:#1a1410;
+
+  S["Student writes<br/>an equation"]:::student
+  V["Symbolic math<br/>verifier (SymPy)"]:::verify
+  A["Claude tutor<br/>(language + pedagogy)"]:::ai
+  R["Tutor reply<br/>echoes what it read +<br/>asks one Socratic question"]:::out
+
+  S --> V
+  V -- "true / false / unknown" --> A
+  S -- "raw text + drawing" --> A
+  A --> R
+        </pre>
+      </div>
+      <p class="shot-caption">
+        Every math claim the student makes is checked by the symbolic engine first.
+        The AI tutor never gets to override the verifier's verdict &mdash; it just handles the wording.
+      </p>
+    </section>
+
+    <section>
+      <p class="kicker">The architecture</p>
+      <h2>How the pieces fit.</h2>
+      <p>
+        The full stack is a React web app with the curriculum content held in one structured file,
+        a library of ~125 interactive figures built on a shared 2D / 3D plotting primitive,
+        and the two-engine tutor described above. There is no backend database &mdash; progress
+        and conversation history live in the browser.
+      </p>
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart TB
+  classDef ui     fill:#fef3c7,stroke:#b45309,color:#78350f;
+  classDef fig    fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a;
+  classDef math   fill:#dcfce7,stroke:#15803d,color:#14532d;
+  classDef data   fill:#e9d5ff,stroke:#7e22ce,color:#581c87;
+
+  subgraph UI["What the student sees"]
+    APP["App &middot; Lesson screen"]:::ui
+    PHASES["Read &middot; Watch &middot; Play<br/>Practice &middot; Extend"]:::ui
+  end
+
+  subgraph FIG["Interactive figures (~125)"]
+    PLOT["Shared 2D &amp; 3D<br/>plotting primitives"]:::fig
+    FIGS["Lesson-specific figures<br/>(drag points along curves)"]:::fig
+  end
+
+  subgraph BRAIN["The two engines"]
+    SYMPY["Symbolic math verifier<br/>(SymPy in the browser)"]:::math
+    CLAUDE["Claude tutor API<br/>(language + pedagogy)"]:::math
+  end
+
+  subgraph DATA["Content"]
+    LES["Curriculum<br/>48 lessons, 441 problems"]:::data
+  end
+
+  APP --> PHASES
+  PHASES --> FIGS
+  PHASES --> SYMPY
+  PHASES --> CLAUDE
+  PHASES --> LES
+  FIGS --> PLOT
+  SYMPY --> CLAUDE
+        </pre>
+      </div>
+    </section>
+
+    <section>
+      <p class="kicker">What's been built</p>
+      <h2>The numbers.</h2>
+      <div class="two-col">
+        <div class="feature">
+          <h3>48 lessons, 11 chapters</h3>
+          <p>From the real number line through complex numbers in the plane &mdash; the full Axler textbook.</p>
+        </div>
+        <div class="feature">
+          <h3>441 Extend problems</h3>
+          <p>9 per lesson, sorted into computational / conceptual / investigation tiers with staged hints.</p>
+        </div>
+        <div class="feature">
+          <h3>~125 interactive figures</h3>
+          <p>All built on a shared primitive layer. Many let the student drag points along the curve and see live updates.</p>
+        </div>
+        <div class="feature">
+          <h3>327 storybook tests, 6 verifier tests</h3>
+          <p>A test suite that catches both visual regressions in the figures and contract drift in the math verifier.</p>
+        </div>
+        <div class="feature">
+          <h3>In-app cross-references</h3>
+          <p>Concepts mentioned in a lesson link to the lesson that introduced them, with a "back" stack so students never get lost.</p>
+        </div>
+        <div class="feature">
+          <h3>Sketch-on-the-page input</h3>
+          <p>Students can answer in handwriting on a built-in drawing pad. The tutor reads the handwriting.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <p class="kicker">How it gets built</p>
+      <h2>The lessons aren't hand-written. They're <em>shipped</em> by an agentic loop.</h2>
+      <p>
+        Every lesson goes through the same production pipeline. An AI coding agent
+        (Claude, running in a development harness) follows a tight standing-plan loop:
+        read the textbook section, branch, write the lesson content + interactive figures,
+        run the test suite, walk the lesson by hand in the browser, open a PR, squash-merge.
+        Then the next lesson starts.
+      </p>
+      <p>
+        Two safety nets sit on top of the per-lesson loop. At the end of every
+        chapter, a separate <strong>UI auditor</strong> agent walks all the merged figures
+        looking for visual regressions and ships a follow-up PR with the fixes.
+        On demand, a <strong>multi-agent code review</strong> can be triggered
+        against any branch &mdash; several independent reviewers each read the diff
+        and surface issues.
+      </p>
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart TB
+  classDef loop   fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a;
+  classDef audit  fill:#fee2e2,stroke:#b91c1c,color:#7f1d1d;
+  classDef gate   fill:#e9d5ff,stroke:#7e22ce,color:#581c87;
+  classDef out    fill:#dcfce7,stroke:#15803d,color:#14532d;
+
+  subgraph PerLesson["Per-lesson loop &middot; the standing plan"]
+    direction TB
+    A1["Read textbook section"]:::loop
+    A2["Branch &middot; author lesson + figures"]:::loop
+    A3["Run tests &middot; vitest + storybook"]:::loop
+    A4["Manual UI walk"]:::loop
+    A5["Open PR &middot; squash-merge"]:::loop
+    A1 --> A2 --> A3 --> A4 --> A5
+    A5 -.next lesson.-> A1
+  end
+
+  subgraph Finale["Chapter finale &rarr; UI auditor"]
+    direction TB
+    F1["Final lesson in chapter merges"]:::audit
+    F2["UI auditor subagent walks chapter"]:::audit
+    F3{"&le; 10 issues?"}:::gate
+    F4["Auditor ships fix PR"]:::out
+    F5["Escalate to human"]:::audit
+    F1 --> F2 --> F3
+    F3 -- yes --> F4
+    F3 -- no --> F5
+  end
+
+  subgraph UltraReview["Multi-agent review &middot; on demand"]
+    U1["Several reviewer agents read the diff"]:::audit
+    U2["Findings consolidated into one report"]:::out
+    U1 --> U2
+  end
+
+  PerLesson -.chapter ends.-> Finale
+  PerLesson -.any branch.-> UltraReview
+        </pre>
+      </div>
+      <p class="shot-caption">
+        The same loop ran 48 times to ship the curriculum.
+        The auditor caught dozens of figure regressions that wouldn't have surfaced from tests alone.
+      </p>
+    </section>
+
+    <section>
+      <p class="kicker">A common question</p>
+      <h2>"If a student draws an equation, does the verifier still run?"</h2>
+      <p>
+        Yes &mdash; it's just one step later. The student's drawing first goes through a
+        vision-language model that <em>transcribes</em> the handwriting into a
+        machine-parseable form like <code>x^5 * x^7 = x^12</code>. That transcription
+        is then handed to the symbolic math verifier, which returns a true / false / unknown
+        verdict. The Socratic tutor only speaks <em>after</em> seeing the verdict.
+      </p>
+      <p>
+        The one place errors can enter is transcription &mdash; a "2" mistaken for an
+        exponent, a square-root sign read as something else. To make those errors
+        catchable, the tutor's reply always opens by echoing what it read: <em>"I see
+        you wrote x⁵ · x⁷ = x¹²..."</em> so the student spots the misread
+        and can correct it. Drawings never go straight to the AI without the
+        verifier in the loop.
+      </p>
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart LR
+  classDef draw   fill:#fef3c7,stroke:#b45309,color:#78350f;
+  classDef vision fill:#fde68a,stroke:#a16207,color:#713f12;
+  classDef verify fill:#dcfce7,stroke:#15803d,color:#14532d;
+  classDef ai     fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a;
+  classDef out    fill:#fff,stroke:#9a8c7e;
+
+  D["Student draws<br/>an equation"]:::draw
+  V1["Vision model<br/>transcribes drawing<br/>to plain text"]:::vision
+  V2["Symbolic verifier<br/>checks the equation"]:::verify
+  A["Claude tutor<br/>echoes back +<br/>responds Socratically"]:::ai
+  R["Reply that names<br/>exactly what was read"]:::out
+
+  D --> V1
+  V1 -- "x^5 * x^7 = x^12" --> V2
+  V2 -- "true / false / unknown" --> A
+  V1 -- "interpretation" --> A
+  A --> R
+        </pre>
+      </div>
+    </section>
+
+    <section id="how-to-try">
+      <p class="kicker">A ten-minute walk-through</p>
+      <h2>How to try it.</h2>
+      <p>
+        Click the <strong>Try the live tutor &rarr;</strong> button at the top &mdash; everything runs in
+        the browser, no install needed. The full app loads in a few seconds.
+      </p>
+      <div class="howto">
+        <ol>
+          <li>The first lesson (<strong>1. The Real Line</strong>) is unlocked. Click it and walk through any phase.</li>
+          <li>If you want to skip ahead, scroll to the bottom and tick <strong>Teacher mode (unlock all)</strong> &mdash; every lesson becomes clickable.</li>
+          <li>For a quick feel of the AI tutor, jump to a <strong>Play</strong> or <strong>Practice</strong> phase and type an answer (correct or wrong &mdash; both teach you something different).</li>
+          <li>For a feel of the depth, try an <strong>Extend</strong> problem &mdash; ask for a hint, then another, then unlock open chat.</li>
+        </ol>
+      </div>
+      <p style="margin-top: 24px">
+        The whole project &mdash; source, lesson content, tests &mdash; is open. Happy to share the code,
+        the methodology document, or any individual piece in detail.
+      </p>
+    </section>
+
+    <footer>
+      <div>Axler-AI &middot; built on Sheldon Axler's <em>Algebra and Trigonometry</em></div>
+      <div style="margin-top: 8px">
+        <a href="/tutor/">Open the tutor</a>
+        &nbsp;&middot;&nbsp;
+        <a href="mailto:vandanpokal@gmail.com">Contact</a>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'base',
+      themeVariables: {
+        fontFamily: 'Inter, system-ui, sans-serif',
+        primaryColor: '#fef3c7',
+        primaryTextColor: '#1a1410',
+        primaryBorderColor: '#b45309',
+        lineColor: '#6b5d54',
+        secondaryColor: '#dbeafe',
+        background: '#ffffff'
+      }
+    });
+  </script>
+</body>
+</html>
